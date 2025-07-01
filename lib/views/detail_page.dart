@@ -53,18 +53,19 @@ class _DetailPageState extends State<DetailPage> {
       appBar: AppBar(
         title: Text(widget.schedule.title),
         actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SettlementPage(datas: widget.schedule),
-                ),
-              );
-            },
-            child: Text(
-              "정산 결과 보기",
-              style: TextStyle(color: Colors.purple),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: IconButton(
+              icon: const Icon(Icons.request_page_outlined),
+              tooltip: '정산 내역 보기',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SettlementPage(schedule: widget.schedule),
+                  ),
+                );
+              },
             ),
           ),
         ],

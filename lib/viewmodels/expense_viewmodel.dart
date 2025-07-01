@@ -88,6 +88,7 @@ class ExpenseViewModel extends ChangeNotifier {
                 .where((e) => e.scheduleId == scheduleId)
                 .toList();
   }
+
   // 전체 데이터 확인 (print 이용)
   @override
   String toString() {

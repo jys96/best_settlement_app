@@ -55,11 +55,18 @@ class MyApp extends StatelessWidget {
       title: '정산 하자',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-          primaryColor: Colors.cyan,
-          floatingActionButtonTheme: FloatingActionButtonThemeData(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white
-          )
+        primaryColor: Colors.cyan,
+        appBarTheme: AppBarTheme(
+          centerTitle: true,
+          toolbarHeight: 60.0,
+          backgroundColor: Colors.white,
+          iconTheme:IconThemeData(size: 40),
+          actionsIconTheme: IconThemeData(color: Colors.purple),
+        ),
+        floatingActionButtonTheme: FloatingActionButtonThemeData(
+            backgroundColor: Colors.green,
+            foregroundColor: Colors.white
+        )
       ),
       home: ListPage()
     );

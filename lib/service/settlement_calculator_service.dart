@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'dart:math';
 import 'format.dart';
+import 'package:flutter/material.dart';
 
 List<String> settlementTexts = [];  // 공유용 텍스트는 외부에서 따로 관리
 
