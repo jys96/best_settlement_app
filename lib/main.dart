@@ -51,12 +51,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return MaterialApp(
       title: '정산 하자',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        textTheme: TextTheme(
+          labelLarge: textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w700)
+        ),
         colorScheme: ColorScheme.fromSeed(
           seedColor: Color(0xff6750a4),
           dynamicSchemeVariant: DynamicSchemeVariant.fidelity,

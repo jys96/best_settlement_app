@@ -70,7 +70,7 @@ class _ListPageState extends State<ListPage> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => DetailPage(schedule: vm.schedules[index]),
+                        builder: (context) => DetailPage(schedule: vm.schedules[index])
                       ),
                     );
                   },
@@ -82,7 +82,10 @@ class _ListPageState extends State<ListPage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => AddSchedulePage())
+          );
         },
         child: Icon(Icons.add, size: 40),
       ),

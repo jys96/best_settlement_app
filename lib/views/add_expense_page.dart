@@ -84,6 +84,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
 
   @override
   Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
@@ -171,7 +172,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
                 backgroundColor: colorScheme.primaryContainer,
                 foregroundColor: colorScheme.onPrimaryContainer,
               ),
-              child: Text('항목 추가'),
+              child: Text('항목 추가', style: textTheme.labelLarge!.copyWith(color: colorScheme.onPrimary)),
             ),
           ],
         ),
