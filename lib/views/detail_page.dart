@@ -117,9 +117,7 @@ class _DetailPageState extends State<DetailPage> {
                         child: Icon(Icons.delete, color: Colors.white),
                       ),
                       onDismissed: (direction) {
-                        setState(() {
-                          expenseViewModel.deleteExpenseById(scheduleId, expenseId);
-                        });
+                        expenseViewModel.deleteExpenseById(scheduleId, expenseId);
                       },
                       child: Card(
                         color: colorScheme.onPrimary,

@@ -49,53 +49,49 @@ class _ListPageState extends State<ListPage> {
             return const Center(child: Text('저장된 일정이 없습니다.'));
           }
 
-          return Expanded(
-            child: ListView.builder(
-              itemCount: schedules.length,
-              itemBuilder: (context, index) {
-                final value = schedules[index];
-                final scheduleId = value['id'];
+          return ListView.builder(
+            itemCount: schedules.length,
+            itemBuilder: (context, index) {
+              final value = schedules[index];
+              final scheduleId = value['id'];
 
-                return Dismissible(
-                  key: ValueKey(scheduleId),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    color: Colors.red,
-                    child: Icon(Icons.delete, color: Colors.white),
-                  ),
-                  onDismissed: (direction) {
-                    setState(() {
-                      scheduleViewModel.deleteSchedule(scheduleId);
-                    });
-                  },
-                  child: Card(
-                    color: colorScheme.onPrimary,
-                    margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                    child: ListTile(
-                      title: Text(value['title']),
-                      subtitle: Text('총 사용 금액: ${formatCurrency(value['totalExpense'])}'),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          // Text(value['date'] ?? '-')
-                        ],
-                      ),
-                      onTap: () {
-                        // 클릭 시 상세 페이지로 이동
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => DetailPage(schedule: vm.schedules[index])
-                          ),
-                        );
-                      },
+              return Dismissible(
+                key: ValueKey(scheduleId),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  alignment: Alignment.centerRight,
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  color: Colors.red,
+                  child: Icon(Icons.delete, color: Colors.white),
+                ),
+                onDismissed: (direction) {
+                  scheduleViewModel.deleteScheduleById(scheduleId);
+                },
+                child: Card(
+                  color: colorScheme.onPrimary,
+                  margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                  child: ListTile(
+                    title: Text(value['title']),
+                    subtitle: Text('총 사용 금액: ${formatCurrency(value['totalExpense'])}'),
+                    trailing: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        // Text(value['date'] ?? '-')
+                      ],
                     ),
-                  )
-                );
-              },
-            )
+                    onTap: () {
+                      // 클릭 시 상세 페이지로 이동
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => DetailPage(schedule: vm.schedules[index])
+                        ),
+                      );
+                    },
+                  ),
+                )
+              );
+            },
           );
         }
       ),
