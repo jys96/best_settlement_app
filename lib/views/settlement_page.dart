@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'package:best_settlement_app/viewmodels/expense_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -15,7 +14,7 @@ class SettlementPage extends StatelessWidget {
   final ScheduleModel schedule;
   const SettlementPage({Key? key, required this.schedule}) : super(key: key);
 
-  List<Widget> calculate(ExpenseViewModel expenseViewModel) {
+  List<Widget> calculate(ExpenseViewModel expenseViewModel, ColorScheme colorScheme) {
     settlementTexts.clear(); // 기존 공유용 텍스트 초기화
 
     final expenses = expenseViewModel.getExpensesBySchedule(schedule.id);
@@ -72,7 +71,7 @@ class SettlementPage extends StatelessWidget {
             spacing: 6,
             children: [
               Text('${negative[j].key}'),
-              Icon(Icons.arrow_right_alt, size: 26, color: Colors.purple),
+              Icon(Icons.arrow_right_alt, size: 26, color: colorScheme.onPrimaryFixedVariant),
               Text('${positive[i].key}'),
               Text(':'),
               Text(formatCurrency(amount))
@@ -91,7 +90,8 @@ class SettlementPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final expenseViewModel = ExpenseViewModel();
-    final List<Widget> settlements = calculate(expenseViewModel);
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final List<Widget> settlements = calculate(expenseViewModel, colorScheme);
 
     return Scaffold(
       appBar: AppBar(
@@ -132,7 +132,7 @@ class SettlementPage extends StatelessWidget {
                   itemCount: settlements.length,
                   itemBuilder: (context, index) {
                     return Card(
-                      color: Colors.white,
+                      color: colorScheme.onPrimary,
                       margin: EdgeInsets.symmetric(vertical: 7, horizontal: 14),
                       child: settlements[index]
                     );

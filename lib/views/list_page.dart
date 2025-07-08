@@ -35,6 +35,8 @@ class _ListPageState extends State<ListPage> {
     /// hive 데이터의 문제로 json데이터를 다시 저장해야하는 경우에만 주석 해제
     // jsonService.loadSchedules('assets/travel_expenses_updated.json');
 
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: Text("일정 목록"),
@@ -53,7 +55,7 @@ class _ListPageState extends State<ListPage> {
               final value = schedules[index];
 
               return Card(
-                color: Colors.white,
+                color: colorScheme.onPrimary,
                 child: ListTile(
                   title: Text(value['title']),
                   subtitle: Text('총 사용 금액: ${formatCurrency(value['totalExpense'])}'),
@@ -75,22 +77,14 @@ class _ListPageState extends State<ListPage> {
                 ),
               );
             },
-            /// 일정 추가 버튼
-              // Positioned(
-              //   bottom: 20,
-              //   right: 20,
-              //   child: FloatingActionButton(
-              //     onPressed: () {
-              //       Navigator.push(
-              //         context,
-              //         MaterialPageRoute(builder: (context) => AddSchedulePage()),
-              //       );
-              //     },
-              //     child: Icon(Icons.format_list_bulleted_add, size: 36,),
-              //   )
-              // )
           );
         }
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+
+        },
+        child: Icon(Icons.add, size: 40),
       ),
     );
   }

@@ -51,22 +51,22 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
     return MaterialApp(
       title: '정산 하자',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        primaryColor: Colors.cyan,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Color(0xff6750a4),
+          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+        ),
         appBarTheme: AppBarTheme(
           centerTitle: true,
           toolbarHeight: 60.0,
-          backgroundColor: Colors.white,
           iconTheme:IconThemeData(size: 40),
-          actionsIconTheme: IconThemeData(color: Colors.purple),
+          actionsIconTheme: IconThemeData(color: colorScheme.onPrimaryFixedVariant),
         ),
-        floatingActionButtonTheme: FloatingActionButtonThemeData(
-            backgroundColor: Colors.green,
-            foregroundColor: Colors.white
-        )
       ),
       home: ListPage()
     );

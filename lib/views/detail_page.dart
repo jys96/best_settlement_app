@@ -48,6 +48,7 @@ class _DetailPageState extends State<DetailPage> {
   @override
   Widget build(BuildContext context) {
     final scheduleId = widget.schedule.id;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -121,7 +122,7 @@ class _DetailPageState extends State<DetailPage> {
                         });
                       },
                       child: Card(
-                        color: Colors.white,
+                        color: colorScheme.onPrimary,
                         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                         child: ListTile(
                           title: Text(expense['title']),
@@ -157,7 +158,7 @@ class _DetailPageState extends State<DetailPage> {
             ),
           );
         },
-        child: Icon(Icons.add, size: 40),
+        child: Icon(Icons.format_list_bulleted_add, size: 34),
       ),
     );
   }
