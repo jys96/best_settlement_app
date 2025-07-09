@@ -9,16 +9,16 @@ class ScheduleModel {
   final String id;
 
   @HiveField(1)
-  final String title;
+  String title;
 
   @HiveField(2)
-  final int totalExpense;
+  int totalExpense;
 
   @HiveField(3)
-  final String date;
+  String date;
 
   @HiveField(4)
-  final List<String> participants;
+  List<String> participants;
 
   ScheduleModel({
     required this.id,
