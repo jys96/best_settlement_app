@@ -84,6 +84,9 @@ class _AddExpensePageState extends State<AddExpensePage> {
 
   @override
   Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.all(20.0),
       child: SingleChildScrollView(
@@ -103,10 +106,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
             Column( // 결제자
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '결제자',
-                    style: Theme.of(context).inputDecorationTheme.labelStyle ?? TextStyle(fontSize: 16, color: Colors.black54)
-                ),
+                Text('결제자', style: TextStyle(fontSize: 16, color: colorScheme.onSurfaceVariant)),
                 SizedBox(
                   child: DropdownButton<String>(
                     value: _selectedPayer,
@@ -127,15 +127,12 @@ class _AddExpensePageState extends State<AddExpensePage> {
                 ),
               ],
             ),
-            SizedBox(height: 6),
+            SizedBox(height: 8),
             Column( // 참여자
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  '참여자',
-                  style: Theme.of(context).inputDecorationTheme.labelStyle ?? TextStyle(fontSize: 16, color: Colors.black54)
-                ),
-                SizedBox(height: 8),
+                Text('참여자', style: TextStyle(fontSize: 16, color: colorScheme.onSurfaceVariant)),
+                SizedBox(height: 6),
                 Wrap(
                   spacing: 6.0,
                   children: widget.participants.map((participant) {
@@ -171,9 +168,11 @@ class _AddExpensePageState extends State<AddExpensePage> {
             ElevatedButton(
               onPressed: _submitExpense,
               style: ElevatedButton.styleFrom(
-                minimumSize: Size(double.infinity, 60)
+                minimumSize: Size(double.infinity, 60),
+                backgroundColor: colorScheme.primaryContainer,
+                foregroundColor: colorScheme.onPrimaryContainer,
               ),
-              child: Text('항목 추가'),
+              child: Text('항목 추가', style: textTheme.labelLarge!.copyWith(color: colorScheme.onPrimary)),
             ),
           ],
         ),

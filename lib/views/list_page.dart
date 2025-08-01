@@ -35,6 +35,8 @@ class _ListPageState extends State<ListPage> {
     /// hive 데이터의 문제로 json데이터를 다시 저장해야하는 경우에만 주석 해제
     // jsonService.loadSchedules('assets/travel_expenses_updated.json');
 
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: Text("일정 목록"),
@@ -51,46 +53,56 @@ class _ListPageState extends State<ListPage> {
             itemCount: schedules.length,
             itemBuilder: (context, index) {
               final value = schedules[index];
+              final scheduleId = value['id'];
 
-              return Card(
-                color: Colors.white,
-                child: ListTile(
-                  title: Text(value['title']),
-                  subtitle: Text('총 사용 금액: ${formatCurrency(value['totalExpense'])}'),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(value['date'] ?? '-')
-                    ],
-                  ),
-                  onTap: () {
-                    // 클릭 시 상세 페이지로 이동
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => DetailPage(schedule: vm.schedules[index]),
-                      ),
-                    );
-                  },
+              return Dismissible(
+                key: ValueKey(scheduleId),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  alignment: Alignment.centerRight,
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  color: Colors.red,
+                  child: Icon(Icons.delete, color: Colors.white),
                 ),
+                onDismissed: (direction) {
+                  scheduleViewModel.deleteScheduleById(scheduleId);
+                },
+                child: Card(
+                  color: colorScheme.onPrimary,
+                  margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                  child: ListTile(
+                    title: Text(value['title']),
+                    subtitle: Text('총 사용 금액: ${formatCurrency(value['totalExpense'])}'),
+                    trailing: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        // Text(value['date'] ?? '-')
+                      ],
+                    ),
+                    onTap: () {
+                      // 클릭 시 상세 페이지로 이동
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => DetailPage(schedule: vm.schedules[index])
+                        ),
+                      );
+                    },
+                  ),
+                )
               );
             },
-            /// 일정 추가 버튼
-              // Positioned(
-              //   bottom: 20,
-              //   right: 20,
-              //   child: FloatingActionButton(
-              //     onPressed: () {
-              //       Navigator.push(
-              //         context,
-              //         MaterialPageRoute(builder: (context) => AddSchedulePage()),
-              //       );
-              //     },
-              //     child: Icon(Icons.format_list_bulleted_add, size: 36,),
-              //   )
-              // )
           );
         }
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => AddSchedulePage())
+          );
+        },
+        child: Icon(Icons.add, size: 40),
       ),
     );
   }

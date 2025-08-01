@@ -6,6 +6,7 @@ import '../models/schedule.dart';
 import '../service/format.dart';
 import '../service/toast.dart';
 
+import '../viewmodels/schedule_viewmodel.dart';
 import '../viewmodels/expense_viewmodel.dart';
 
 import 'add_expense_page.dart';
@@ -21,6 +22,7 @@ class DetailPage extends StatefulWidget {
 
 class _DetailPageState extends State<DetailPage> {
   late ExpenseViewModel expenseViewModel;
+  late ScheduleViewModel scheduleViewModel;
 
   List<Map<String, dynamic>> expenses = [];
 
@@ -31,40 +33,72 @@ class _DetailPageState extends State<DetailPage> {
     expense['order'] = lastOrder + 1;
     expense['scheduleId'] = widget.schedule.id;
 
+    int totalExpense = widget.schedule.totalExpense.toInt();
+    int amount = expense['amount'] as int;
+
+    final newTotalExpense = totalExpense + amount;
+    widget.schedule.totalExpense = newTotalExpense;
+
     setState(() {
-      expenses.add(Map<String, Object>.from(expense));
       expenseViewModel.transAddExpense(expense);
+
+      scheduleViewModel.updateSchedule(widget.schedule);
+
       ToastUtil.show('항목이 추가되었습니다.');
+    });
+  }
+
+  /// 지출 항목 삭제 이벤트
+  void _deleteExpense(String scheduleId, String expenseId) {
+    final schedule = scheduleViewModel.getScheduleById(scheduleId).first;
+    final expense = expenseViewModel.getExpenseById(expenseId).first;
+
+    final totalExpense = schedule.totalExpense.toInt() - expense.amount.toInt();
+    schedule.totalExpense = totalExpense;
+
+    setState(() {
+      expenseViewModel.deleteExpenseById(expenseId);
+      scheduleViewModel.updateSchedule(schedule);
+
+      expenseViewModel.reorderExpensesAfterDeletion(scheduleId);
     });
   }
 
   @override
   void initState() {
     super.initState();
+
+    scheduleViewModel = context.read<ScheduleViewModel>();
     expenseViewModel = context.read<ExpenseViewModel>();
-    expenseViewModel.openBox(); // Hive 박스 오픈 및 초기 데이터 로드
+    // Hive 박스 오픈 및 초기 데이터 로드
+    scheduleViewModel.openBox();
+    expenseViewModel.openBox();
   }
 
   @override
   Widget build(BuildContext context) {
     final scheduleId = widget.schedule.id;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    expenses = expenseViewModel.getExpensesBySchedule(scheduleId).map((e) => e.toJson()).toList();
 
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.schedule.title),
         actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SettlementPage(datas: widget.schedule),
-                ),
-              );
-            },
-            child: Text(
-              "정산 결과 보기",
-              style: TextStyle(color: Colors.purple),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: IconButton(
+              icon: const Icon(Icons.request_page_outlined),
+              tooltip: '정산 내역 보기',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SettlementPage(schedule: widget.schedule),
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -91,9 +125,6 @@ class _DetailPageState extends State<DetailPage> {
           SizedBox(height: 10),
           Consumer<ExpenseViewModel>(
             builder: (context, vm, child) {
-              // 지출 항목을 추가할 수 있으므로 전역 변수에 지출내역 저장
-              expenses = vm.getExpensesBySchedule(scheduleId).map((e) => e.toJson()).toList();
-
               if (expenses.isEmpty) {
                 return const Center(child: Text('저장된 지출 항목이 없습니다.'));
               }
@@ -115,12 +146,10 @@ class _DetailPageState extends State<DetailPage> {
                         child: Icon(Icons.delete, color: Colors.white),
                       ),
                       onDismissed: (direction) {
-                        setState(() {
-                          expenseViewModel.deleteExpenseById(scheduleId, expenseId);
-                        });
+                        _deleteExpense(scheduleId, expenseId);
                       },
                       child: Card(
-                        color: Colors.white,
+                        color: colorScheme.onPrimary,
                         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                         child: ListTile(
                           title: Text(expense['title']),
@@ -156,7 +185,7 @@ class _DetailPageState extends State<DetailPage> {
             ),
           );
         },
-        child: Icon(Icons.add, size: 40),
+        child: Icon(Icons.format_list_bulleted_add, size: 34),
       ),
     );
   }

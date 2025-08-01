@@ -9,9 +9,7 @@ class ScheduleViewModel extends ChangeNotifier {
   List<ScheduleModel> _schedules = [];
   List<ScheduleModel> get schedules => _schedules;
 
-  final _box = Hive.box<ScheduleModel>(boxName);
-  Box<ScheduleModel> get box => _box;
-  late Box<ScheduleModel> _scheduleBox;
+  final Box<ScheduleModel> _box = Hive.box<ScheduleModel>(boxName);
 
   // 데이터 로드
   void loadSchedules() {
@@ -25,6 +23,16 @@ class ScheduleViewModel extends ChangeNotifier {
     loadSchedules();
   }
 
+  // id를 이용하여 schedule 조회
+  List<ScheduleModel> getScheduleById(String scheduleId) {
+    return _box.values.where((e) => e.id == scheduleId).toList();
+  }
+
+  // id를 이용하여 schedule key 조회
+  int getScheduleKeyById(String scheduleId) {
+    return _box.keys.firstWhere((key) => _box.get(key)?.id == scheduleId);
+  }
+
   // 데이터 추가
   Future<void> addSchedule(ScheduleModel schedule) async {
     await _box.add(schedule);
@@ -32,13 +40,16 @@ class ScheduleViewModel extends ChangeNotifier {
   }
 
   // 데이터 수정
-  Future<void> updateSchedule(int key, ScheduleModel schedule) async {
+  Future<void> updateSchedule(schedule) async {
+    final key = getScheduleKeyById(schedule.id);
     await _box.put(key, schedule);
+
     loadSchedules();
   }
 
   // 데이터 삭제
-  Future<void> deleteSchedule(int key) async {
+  Future<void> deleteScheduleById(String scheduleId) async {
+    final key = getScheduleKeyById(scheduleId);
     await _box.delete(key);
     loadSchedules();
   }
