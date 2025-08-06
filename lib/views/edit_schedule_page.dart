@@ -80,97 +80,105 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('일정 수정'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Form(
-          key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: Column(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 40, 20, 20),
+            child: Form(
+              key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
                 children: [
-                  Text('여행명', style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold)),
-                  TextFormField(
-                    controller: _titleController,
-                    decoration: InputDecoration(helperText: ' '),
-                    validator: ScheduleValidator.validateTitle,
-                  ),
-                ],
-              ),
-              SizedBox(height: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('참여자', style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold)),
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: TextField(
-                          decoration: InputDecoration(
-                            hintText: '이름을 입력해주세요.',
-                            hintStyle: TextStyle(fontSize: 12),
-                            enabledBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: _participantsErrorText != null ? colorScheme.error : Colors.grey),
-                            ),
-                            focusedBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: _participantsErrorText != null ? colorScheme.error : colorScheme.primary,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                          controller: _participantController,
-                          focusNode: _participantFocusNode,
-                          onSubmitted: (_) => _addParticipant(),
-                          textInputAction: TextInputAction.done,
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.add),
-                        iconSize: 36,
-                        onPressed: _addParticipant,
+                      Text('여행명', style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold)),
+                      TextFormField(
+                        controller: _titleController,
+                        decoration: InputDecoration(helperText: ' '),
+                        validator: ScheduleValidator.validateTitle,
                       ),
                     ],
                   ),
-                  SizedBox(height: 5),
-                  Wrap(
-                    spacing: 6.0,
-                    children: _participants.map((p) => InputChip(
-                      label: Text(p),
-                      onDeleted: () {
-                        setState(() {
-                          _participantsErrorText = null;
-                          _participants.remove(p);
-                        });
-                      },
-                    )).toList(),
+                  SizedBox(height: 16),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('참여자', style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold)),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              decoration: InputDecoration(
+                                hintText: '이름을 입력해주세요.',
+                                hintStyle: TextStyle(fontSize: 12),
+                                enabledBorder: UnderlineInputBorder(
+                                  borderSide: BorderSide(color: _participantsErrorText != null ? colorScheme.error : Colors.grey),
+                                ),
+                                focusedBorder: UnderlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: _participantsErrorText != null ? colorScheme.error : colorScheme.primary,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                              controller: _participantController,
+                              focusNode: _participantFocusNode,
+                              onSubmitted: (_) => _addParticipant(),
+                              textInputAction: TextInputAction.done,
+                            ),
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.add),
+                            iconSize: 36,
+                            onPressed: _addParticipant,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 5),
+                      Wrap(
+                        spacing: 6.0,
+                        children: _participants.map((p) => InputChip(
+                          label: Text(p),
+                          onDeleted: () {
+                            setState(() {
+                              _participantsErrorText = null;
+                              _participants.remove(p);
+                            });
+                          },
+                        )).toList(),
+                      ),
+                      if (_participantsErrorText != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 0, top: 3.0),
+                          child: Text(_participantsErrorText!, style: TextStyle(color: colorScheme.error, fontSize: 11)),
+                        ),
+                    ],
                   ),
-                  if (_participantsErrorText != null)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 0, top: 3.0),
-                      child: Text(_participantsErrorText!, style: TextStyle(color: colorScheme.error, fontSize: 11)),
-                    ),
                 ],
               ),
-              Spacer(),
-              ElevatedButton(
-                onPressed: _updateSchedule,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: Size(double.infinity, 60),
-                  backgroundColor: colorScheme.primaryContainer,
-                  foregroundColor: colorScheme.onPrimaryContainer,
-                ),
-                child: Text('일정 수정', style: textTheme.labelLarge!.copyWith(color: colorScheme.onPrimary)),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+        Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            top: 20
+          ),
+          child: ElevatedButton(
+            onPressed: _updateSchedule,
+            style: ElevatedButton.styleFrom(
+              minimumSize: Size(double.infinity, 60),
+              backgroundColor: colorScheme.primaryContainer,
+              foregroundColor: colorScheme.onPrimaryContainer,
+            ),
+            child: Text('일정 수정', style: textTheme.labelLarge!.copyWith(color: colorScheme.onPrimary)),
+          ),
+        ),
+      ],
     );
   }
 }
