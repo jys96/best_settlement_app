@@ -1,0 +1,176 @@
+
+import 'package:best_settlement_app/service/schedule_validator.dart';
+import 'package:best_settlement_app/service/toast.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../models/schedule.dart';
+import '../viewmodels/schedule_viewmodel.dart';
+
+class EditSchedulePage extends StatefulWidget {
+  final ScheduleModel schedule;
+
+  const EditSchedulePage({Key? key, required this.schedule}) : super(key: key);
+
+  @override
+  _EditSchedulePageState createState() => _EditSchedulePageState();
+}
+
+class _EditSchedulePageState extends State<EditSchedulePage> {
+  late ScheduleViewModel scheduleViewModel;
+
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _participantController = TextEditingController();
+  final List<String> _participants = [];
+  final FocusNode _participantFocusNode = FocusNode();
+  String? _participantsErrorText;
+
+  @override
+  void initState() {
+    super.initState();
+    scheduleViewModel = context.read<ScheduleViewModel>();
+    _titleController.text = widget.schedule.title;
+    _participants.addAll(widget.schedule.participants);
+  }
+
+  @override
+  void dispose() {
+    _participantFocusNode.dispose();
+    _titleController.dispose();
+    _participantController.dispose();
+    super.dispose();
+  }
+
+  void _addParticipant() {
+    final participant = _participantController.text.trim();
+
+    if (participant.isNotEmpty) {
+      setState(() {
+        _participantsErrorText = null;
+        _participants.add(participant);
+        _participantController.clear();
+      });
+    } else {
+      ToastUtil.show("참여자 이름을 입력해주세요.");
+    }
+    _participantFocusNode.requestFocus();
+  }
+
+  void _updateSchedule() async {
+    final isFormValid = _formKey.currentState!.validate();
+    final participantsError = ScheduleValidator.validateParticipants(_participants);
+
+    setState(() {
+      _participantsErrorText = participantsError;
+    });
+
+    if (isFormValid && participantsError == null) {
+      widget.schedule.title = _titleController.text;
+      widget.schedule.participants = _participants;
+
+      await scheduleViewModel.updateSchedule(widget.schedule);
+
+      Navigator.pop(context, true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('일정 수정'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('여행명', style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold)),
+                  TextFormField(
+                    controller: _titleController,
+                    decoration: InputDecoration(helperText: ' '),
+                    validator: ScheduleValidator.validateTitle,
+                  ),
+                ],
+              ),
+              SizedBox(height: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('참여자', style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          decoration: InputDecoration(
+                            hintText: '이름을 입력해주세요.',
+                            hintStyle: TextStyle(fontSize: 12),
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: _participantsErrorText != null ? colorScheme.error : Colors.grey),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: _participantsErrorText != null ? colorScheme.error : colorScheme.primary,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                          controller: _participantController,
+                          focusNode: _participantFocusNode,
+                          onSubmitted: (_) => _addParticipant(),
+                          textInputAction: TextInputAction.done,
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.add),
+                        iconSize: 36,
+                        onPressed: _addParticipant,
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 5),
+                  Wrap(
+                    spacing: 6.0,
+                    children: _participants.map((p) => InputChip(
+                      label: Text(p),
+                      onDeleted: () {
+                        setState(() {
+                          _participantsErrorText = null;
+                          _participants.remove(p);
+                        });
+                      },
+                    )).toList(),
+                  ),
+                  if (_participantsErrorText != null)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 0, top: 3.0),
+                      child: Text(_participantsErrorText!, style: TextStyle(color: colorScheme.error, fontSize: 11)),
+                    ),
+                ],
+              ),
+              Spacer(),
+              ElevatedButton(
+                onPressed: _updateSchedule,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: Size(double.infinity, 60),
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
+                ),
+                child: Text('일정 수정', style: textTheme.labelLarge!.copyWith(color: colorScheme.onPrimary)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

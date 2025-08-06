@@ -11,6 +11,7 @@ import '../viewmodels/expense_viewmodel.dart';
 
 import 'add_expense_page.dart';
 import 'settlement_page.dart';
+import 'edit_schedule_page.dart';
 
 class DetailPage extends StatefulWidget {
   final ScheduleModel schedule;
@@ -84,7 +85,41 @@ class _DetailPageState extends State<DetailPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.schedule.title),
+        title: Stack(
+          alignment: Alignment.center,
+          children: [
+            Text(widget.schedule.title),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Opacity(
+                  opacity: 0,
+                  child: Text(widget.schedule.title),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.edit, size: 22),
+                  constraints: const BoxConstraints(),
+                  padding: const EdgeInsets.only(left: 30),
+                  tooltip: '일정 수정',
+                  onPressed: () async {
+                    final updated = await showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (context) => FractionallySizedBox(
+                        heightFactor: 0.9,
+                        child: EditSchedulePage(schedule: widget.schedule),
+                      ),
+                    );
+                    if (updated == true) {
+                      setState(() {});
+                      ToastUtil.show('일정이 수정되었습니다.');
+                    }
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
