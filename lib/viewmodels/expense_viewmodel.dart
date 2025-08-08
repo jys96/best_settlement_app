@@ -58,10 +58,15 @@ class ExpenseViewModel extends ChangeNotifier {
     addExpense(transExpense);
   }
   
-  // 데이터 수정 (TO DO)
-  Future<void> updateExpense(ExpenseModel expense) async {
-    // final key = getExpenseKeyById(expense.id);
-    // await _box.put(key, expense);
+  // 데이터 수정
+  Future<void> updateExpense(expense) async {
+    final expenseId = expense['id'];
+    final transExpense = ExpenseModel.fromJson(expense);
+    final key = getExpenseKeyById(expenseId);
+
+    await _box.put(key, transExpense);
+
+    loadExpenses();
   }
 
   // 데이터 삭제

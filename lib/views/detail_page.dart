@@ -12,6 +12,7 @@ import '../viewmodels/expense_viewmodel.dart';
 import 'add_expense_page.dart';
 import 'settlement_page.dart';
 import 'edit_schedule_page.dart';
+import 'edit_expense_page.dart';
 
 class DetailPage extends StatefulWidget {
   final ScheduleModel schedule;
@@ -46,6 +47,22 @@ class _DetailPageState extends State<DetailPage> {
       scheduleViewModel.updateSchedule(widget.schedule);
 
       ToastUtil.show('항목이 추가되었습니다.');
+    });
+  }
+
+  /// 지출 항목 수정 이벤트
+  void _editExpense(Map<String, dynamic> oldExpense, Map<String, dynamic> newExpense) {
+    final oldAmount = oldExpense['amount'] as int;
+    final newAmount = newExpense['amount'] as int;
+
+    final difference = newAmount - oldAmount;
+
+    widget.schedule.totalExpense += difference;
+
+    setState(() {
+      expenseViewModel.updateExpense(newExpense);
+      scheduleViewModel.updateSchedule(widget.schedule);
+      ToastUtil.show('항목이 수정되었습니다.');
     });
   }
 
@@ -187,6 +204,20 @@ class _DetailPageState extends State<DetailPage> {
                         color: colorScheme.onPrimary,
                         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                         child: ListTile(
+                          onTap: () async {
+                            await showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (context) => FractionallySizedBox(
+                                heightFactor: 0.9,
+                                child: EditExpensePage(
+                                  expense: expense,
+                                  allParticipants: widget.schedule.participants,
+                                  onEditExpense: _editExpense,
+                                ),
+                              ),
+                            );
+                          },
                           title: Text(expense['title']),
                           subtitle: Text('금액: ${formatCurrency(expense['amount'])}'),
                           trailing: Column(

@@ -1,6 +1,7 @@
-import 'package:best_settlement_app/service/expense_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+
+import '../service/expense_validator.dart';
 
 class AddExpensePage extends StatefulWidget {
   final List<String> participants;
