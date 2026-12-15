@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/schedule.dart';
 
 import '../service/format.dart';
+import '../service/split_amount.dart';
 
 import '../viewmodels/expense_viewmodel.dart';
 
@@ -22,14 +23,14 @@ class SettlementPage extends StatelessWidget {
     // 1. 참여자별로 총 지출 계산
     Map<String, int> totalSpent = {for (var p in schedule.participants) p: 0};
 
+    // 몫의 합이 항상 원금과 같도록 나머지까지 배분한다 (반올림/버림 오차 방지)
     for (var expense in expenses) {
-      int splitAmount = (expense.amount / expense.included.length).round();
-      for (var person in expense.included) {
-        totalSpent[person] = (totalSpent[person] ?? 0) - splitAmount;
-      }
-      for (var payer in expense.paidBy) {
-        totalSpent[payer] = (totalSpent[payer] ?? 0) + expense.amount ~/ expense.paidBy.length;
-      }
+      splitAmount(expense.amount, expense.included).forEach((person, share) {
+        totalSpent[person] = (totalSpent[person] ?? 0) - share;
+      });
+      splitAmount(expense.amount, expense.paidBy).forEach((payer, share) {
+        totalSpent[payer] = (totalSpent[payer] ?? 0) + share;
+      });
     }
 
     // 2. Positive(더 낸 사람)과 Negative(덜 낸 사람) 나누기

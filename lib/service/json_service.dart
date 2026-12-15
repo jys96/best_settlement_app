@@ -25,13 +25,11 @@ class JsonService {
       await scheduleViewModel.openBox();
       await expenseViewModel.openBox();
 
-      final scheduleBox = scheduleViewModel.box;
-
       scheduleViewModel.loadSchedules();
       // print('[json service] scheduleBox => ${scheduleViewModel.schedules}');
 
       // schedule 데이터가 없는 경우 추가
-      if (scheduleBox.isEmpty) {
+      if (scheduleViewModel.schedules.isEmpty) {
         for (var e in datas) {
           await saveSchedules(e);
         }

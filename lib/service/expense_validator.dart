@@ -27,6 +27,13 @@ class ExpenseValidator {
     return null;
   }
 
+  static String? validatePayers(List<String>? payers) {
+    if (payers == null || payers.isEmpty) {
+      return '결제자를 1명 이상 선택해주세요.';
+    }
+    return null;
+  }
+
   static String? validateParticipants(List<String>? participants) {
     if (participants == null || participants.isEmpty) {
       return '참여자를 1명 이상 선택해주세요.';

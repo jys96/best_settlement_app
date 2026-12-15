@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/schedule.dart';
+import '../viewmodels/expense_viewmodel.dart';
 import '../viewmodels/schedule_viewmodel.dart';
 
 class EditSchedulePage extends StatefulWidget {
@@ -45,7 +46,10 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
   void _addParticipant() {
     final participant = _participantController.text.trim();
 
-    if (participant.isNotEmpty) {
+    if (_participants.contains(participant)) {
+      // 같은 이름이 있으면 결제자 드롭다운 값이 중복되어 오류가 나므로 막는다
+      ToastUtil.show("이미 추가된 참여자입니다.");
+    } else if (participant.isNotEmpty) {
       setState(() {
         _participantsErrorText = null;
         _participants.add(participant);
@@ -55,6 +59,15 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
       ToastUtil.show("참여자 이름을 입력해주세요.");
     }
     _participantFocusNode.requestFocus();
+  }
+
+  /// 결제자나 참여자로 지출 항목에 들어간 사람인지 확인.
+  /// 이런 사람을 일정에서 빼면 항목 화면에서 선택값이 목록에 없어 오류가 난다.
+  bool _isUsedInExpenses(String participant) {
+    return context
+        .read<ExpenseViewModel>()
+        .getExpensesBySchedule(widget.schedule.id)
+        .any((e) => e.paidBy.contains(participant) || e.included.contains(participant));
   }
 
   void _updateSchedule() async {
@@ -142,6 +155,10 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
                         children: _participants.map((p) => InputChip(
                           label: Text(p),
                           onDeleted: () {
+                            if (_isUsedInExpenses(p)) {
+                              ToastUtil.show("지출 항목에 포함된 참여자는 삭제할 수 없습니다.");
+                              return;
+                            }
                             setState(() {
                               _participantsErrorText = null;
                               _participants.remove(p);
