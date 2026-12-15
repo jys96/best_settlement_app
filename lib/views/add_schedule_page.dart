@@ -43,7 +43,10 @@ class _AddSchedulePageState extends State<AddSchedulePage> {
   void _addParticipant() {
     final participant = _participantController.text.trim();
 
-    if (participant.isNotEmpty) { // 참여자가 추가되면 오류 메시지를 초기화
+    if (_participants.contains(participant)) {
+      // 같은 이름이 있으면 결제자 드롭다운 값이 중복되어 오류가 나므로 막는다
+      ToastUtil.show("이미 추가된 참여자입니다.");
+    } else if (participant.isNotEmpty) { // 참여자가 추가되면 오류 메시지를 초기화
       setState(() {
         _participantsErrorText = null;
         _participants.add(participant);
